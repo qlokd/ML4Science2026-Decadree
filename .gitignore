@@ -1,1 +1,9 @@
 /2026_PeaceTechHackaton_DossierPartagé
+/data
+*.zip
+# trained models and their metrics
+/runs/
+*.pt
+__pycache__/
+.venv/
+.DS_Store
