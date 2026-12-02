@@ -1,0 +1,14 @@
+# Data pipeline (src/extraction, src/cleaning, src/prepare_data.py).
+# Pinned versions, tested with Python 3.12 (2026-11-28).
+
+rapidfuzz==3.14.6           # src/cleaning/preprocesser.py
+
+# extraction (src/extraction/)
+openpyxl==3.1.5             # .xlsx spreadsheets
+requests==2.34.2
+trafilatura==2.4.0          # article text from web pages
+beautifulsoup4==4.15.0
+pymupdf==2.2                # PDF text layer
+pytesseract==0.3.13         # OCR of screenshots (needs the tesseract program, see README)
+pillow==13.0.0
+ddgs==9.16.1                # only for extract.py --title-search (2025)
