@@ -37,8 +37,7 @@ from paths import PREDICTIONS_DIR, PROCESSED_DIR, RUNS_DIR
 from prepare_data import gold_subsample
 
 # Hyperparameters that the experiments do not vary (saved in metrics.json)
-CONFIG: dict[str, Any] = dict(hidden=256, dropout=0.2, lr=3e-4, weight_decay=1e-2, batch_size=32,
-                              patience=10, class_weight_power=0.5)
+CONFIG: dict[str, Any] = dict(hidden=256, dropout=0.2, lr=3e-4, weight_decay=1e-2, batch_size=32, patience=10)
 
 
 # ------------------------------------------------------------------
@@ -140,6 +139,8 @@ def main():
                         help="keep this fraction of the gold training articles (learning curve; "
                              "drawn from --seed, nested across fractions)")
     parser.add_argument("--epochs", type=int, default=60)
+    parser.add_argument("--class-weight-power", type=float, default=0.5,
+                        help="loss weight of each label = (1 / its frequency) ** power: 0 = none, 1 = fully balanced")
     parser.add_argument("--no-lexicon", action="store_true", help="zero the lexicon features")
     args = parser.parse_args()
     if args.out_dir is None:
@@ -177,7 +178,7 @@ def main():
 
     model = AdditiveMIL(emb_dim=emb_all.shape[1], n_lex=len(lexicon), hidden=CONFIG["hidden"],
                         dropout=CONFIG["dropout"]).to(device)
-    class_weights = class_weights_from(splits["train"], CONFIG["class_weight_power"]).to(device)
+    class_weights = class_weights_from(splits["train"], args.class_weight_power).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=CONFIG["lr"], weight_decay=CONFIG["weight_decay"])
     loader = DataLoader(splits["train"], batch_size=CONFIG["batch_size"],  # pyright: ignore[reportArgumentType]
                         shuffle=True, collate_fn=collate)
@@ -214,8 +215,8 @@ def main():
     results = {
         "train_size": {"articles": len(splits["train"]), "gold": n_gold_train,
                        "gold_frac": args.gold_frac, "silver_weight": args.silver_weight},
-        "config": {**CONFIG, "encoder": args.encoder, "lexicon": not args.no_lexicon,
-                   "seed": args.seed, "best_epoch": best_epoch},
+        "config": {**CONFIG, "class_weight_power": args.class_weight_power, "encoder": args.encoder,
+                   "lexicon": not args.no_lexicon, "seed": args.seed, "best_epoch": best_epoch},
     }
     for split in ("val", "test"):
         y = np.array([b.labels for b in splits[split]])

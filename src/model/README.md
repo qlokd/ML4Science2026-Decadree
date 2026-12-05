@@ -50,6 +50,7 @@ Other options:
 ```bash
 python src/model/baselines.py --with-silver                             # + the GPT-labelled articles
 python src/model/train_mil.py --seed 1 --silver-weight 0.5 --out-dir runs/silver_seed1
+python src/model/train_mil.py --seed 1 --class-weight-power 1 --out-dir runs/mil_cw1_seed1   # weight of the rare labels (default 0.5)
 python src/model/predict.py --text-file article.txt --checkpoint runs/mil_seed2/model.pt
 ```
 
