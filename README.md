@@ -9,7 +9,9 @@ src/
 ├── text_utils.py     accent folding, boilerplate removal, sentence splitter
 ├── extraction/       step 1: spreadsheets + article files + URLs -> data/extracted/
 ├── cleaning/         step 2: clean the texts                     -> data/cleaned/
-└── prepare_data.py   step 3: deduplicate, split sentences and data -> data/processed/
+├── prepare_data.py   step 3: deduplicate, split sentences and data -> data/processed/
+├── model/            MIL model, baselines, result tables, prediction (see src/model/README.md)
+└── legacy/           first regression model, kept for reference (see src/legacy/README.md)
 docs/
 ├── project-2-description.pdf   project description
 └── known_data_problems.md      problems found in the spreadsheets and how the pipeline handles them
@@ -150,3 +152,7 @@ For web and spreadsheet texts, one line is one paragraph, so single line breaks 
 `python src/prepare_data.py --help` lists the options (test years, duplicate threshold, minimum length...).
 
 The first extraction of the project (`data/cleaned/cleaned_YYYY.json`) can still be used with `python src/prepare_data.py --legacy`.
+
+## Models
+
+The models start from `data/processed/dataset.json` and need the extra dependencies of `requirements-model.txt` (PyTorch first, from its own index). Setup, commands and file roles are in [`src/model/README.md`](src/model/README.md).

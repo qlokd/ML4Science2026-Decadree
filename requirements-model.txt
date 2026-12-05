@@ -1,0 +1,13 @@
+# Models (src/model, src/legacy), on top of the data pipeline.
+# Pinned versions, tested with Python 3.12.
+# Install torch first from the PyTorch index (CPU or CUDA build, see src/model/README.md):
+# "torch==2.15.0" is satisfied by 2.15.0+cpu as well as 2.15.0+cu132.
+
+-r requirements.txt
+
+numpy==2.5.5
+torch==2.15.0
+transformers==5.24.1
+scikit-learn==1.9.1
+tqdm==4.70.1
+matplotlib==3.11.2
