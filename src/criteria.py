@@ -1,6 +1,11 @@
 """
-The 12 DécadréE criteria, in the order used in the preprocessed JSON files,
-with their definitions taken from the "table de codage" sheets.
+The 12 DécadréE criteria, in the order used in the preprocessed JSON files.
+The definitions are copied word for word from the "table de codage" sheet of
+the 2023 and 2024 coding files (identical in both years, the years of the test
+set). Only typos fixed ("le titre est le chapeau" -> "et", a missing space).
+Older sheets lack the end of
+the "agresseur" 1 definition and the extra columns that the coders fill for
+"agresseur" and "mécanismes" (sub_criteria).
 
 Label convention (human coding):  1 = good, 0 = ambiguous / partial,
 -1 = problematic or missing. Internally we use class indices 0, 1, 2
@@ -23,9 +28,9 @@ CRITERIA = [
         "key": "vocabulaire",
         "kind": "problem",
         "codebook": {
-            1: "L'article contient un vocabulaire de la violence (ex. féminicide, viol, violence conjugale).",
-            0: "L'article contient un vocabulaire ambigu et/ou un mélange (ex. drame, féminicide et drame passionnel).",
-            -1: "L'article contient un vocabulaire amoureux ou de la séduction et/ou minimisant et réducteur (ex. drame passionnel, jeux érotiques).",
+            1: "L’article contient un vocabulaire de la violence (ex. féminicide, viol, violence conjugale).",
+            0: "L’article contient un vocabulaire ambigu et/ou un mélange (ex. drame, féminicide et drame passionnel).",
+            -1: "L’article contient un vocabulaire amoureux ou de la séduction et/ou minimisant et réducteur (ex. drame passionnel, jeux érotique, caresse bucale).",
         },
     },
     {
@@ -33,9 +38,9 @@ CRITERIA = [
         "key": "sources",
         "kind": "presence",
         "codebook": {
-            1: "L'article croise la version de la victime, de l'agresseur et une version d'expert·e·s.",
-            0: "L'article croise la version de la victime et de l'agresseur, ou contient la version de la victime.",
-            -1: "L'article ne contient que la version de l'agresseur.",
+            1: "L’article croise la version de la victime, de l’agresseur et une version d’expert-e-s.",
+            0: "L’article croise la version de la victime et de l’agresseur / ou contient la version de la victime.",
+            -1: "L’article ne contient que la version de l'agresseur.",
         },
     },
     {
@@ -43,9 +48,9 @@ CRITERIA = [
         "key": "validite",
         "kind": "problem",
         "codebook": {
-            1: "Le/la journaliste peut affirmer 100 % des informations données.",
-            0: "Le/la journaliste peut affirmer 75 % des informations données.",
-            -1: "Le/la journaliste peut affirmer 50 % des informations données (nombreux conditionnels / rumeurs).",
+            1: "Le journaliste peut affirmer 100% des informations données.",
+            0: "Le journaliste peut affirmer 75% des informations données.",
+            -1: "Le journaliste peut affirmer 50% des informations données.",
         },
     },
     {
@@ -64,8 +69,8 @@ CRITERIA = [
         "kind": "problem",
         "codebook": {
             1: "Ni la légitimité de la parole de la victime, ni son comportement ne sont remis en cause.",
-            0: "Le comportement de la victime est décrit de manière ambiguë.",
-            -1: "L'article remet en cause la légitimité de la parole de la victime.",
+            0: "Le comportement de la victime est décrit de manière ambiguë dans l’article.",
+            -1: "L’article remet en cause la légitimité de la parole de la victime.",
         },
     },
     {
@@ -73,19 +78,25 @@ CRITERIA = [
         "key": "agresseur",
         "kind": "problem",
         "codebook": {
-            1: "L'auteur est décrit comme un homme « normal » et son comportement n'est pas excusé.",
-            0: "La description de l'auteur contient des termes ambigus (prédateur, alcool, drogue, nationalité).",
-            -1: "La description de l'auteur participe à l'excuser (perte de contrôle, émotion, pulsions, drogues, alcool, maladie).",
+            1: "L’auteur est décrit comme un homme « normal » et son comportement n’est pas excusé – on ne mentionne pas de traits spécifiques l’aliénant.",
+            0: "La description de l’auteur contient des termes ambigus (prédateur/ mention de l’alcool, de la drogue, mention de la nationalité).",
+            -1: "La description de l’auteur participe à l’excuser (perte de contrôle à cause de l’émotion, de pulsions, de drogues, d’alcool, de maladie).",
         },
+        "sub_criteria": [
+            "mention de la nationalité de l’auteur",
+            "mention de la santé mentale de l’auteur (ex. malade, pervers)",
+            "mention de la consommation de substance psychotrope pour l’auteur",
+            "mention d’élément animalisant (ex. prédateur, pulsion)",
+        ],
     },
     {
         "name": "La description de la relation entre les protagonistes",
         "key": "relation",
         "kind": "problem",
         "codebook": {
-            1: "La relation de pouvoir entre les protagonistes est clairement mentionnée (ascendance, possibilité de pression).",
-            0: "La relation de pouvoir entre les protagonistes n'est pas mentionnée.",
-            -1: "Les protagonistes sont mis sur un pied d'égalité.",
+            1: "La relation de pouvoir entre les protagonistes est clairement mentionnée (ex. ascendance, possibilité de pression).",
+            0: "La relation de pouvoir entre les protagonistes n’est pas mentionnée.",
+            -1: "Les protagonistes sont mis à un pied d’égalité.",
         },
     },
     {
@@ -93,10 +104,15 @@ CRITERIA = [
         "key": "mecanismes",
         "kind": "presence",
         "codebook": {
-            1: "Les mécanismes amenant à l'escalade des violences et l'emprise de l'agresseur sont décrits clairement.",
-            0: "Les mécanismes amenant à l'escalade des violences ne sont pas mentionnés clairement.",
-            -1: "L'article ne fait pas mention de violence (systémique).",
+            1: "Les mécanismes amenant à l’escalade des violences et l’emprise de l’agresseur est décrit clairement.",
+            0: "Les mécanismes amenant à l’escalade des violences n’est pas mentionné clairement.",
+            -1: "L’article ne fait pas mention de violence.",
         },
+        "sub_criteria": [
+            "mention du continuum des violences/escalade",
+            "mention du phénomène de sidération",
+            "mise en lien avec la culture du viol/sexisme/d’objetisation",
+        ],
     },
     {
         "name": "Les statistiques",
@@ -105,7 +121,7 @@ CRITERIA = [
         "codebook": {
             1: "Des statistiques mettant en perspective les violences en général comme un fait de société sont utilisées.",
             0: "Des statistiques mettant en perspective un seul type de violence sont utilisées.",
-            -1: "Aucune statistique n'est présente dans l'article.",
+            -1: "Aucune statistique n’est présentes dans l’article.",
         },
     },
     {
@@ -113,9 +129,9 @@ CRITERIA = [
         "key": "autres_violences",
         "kind": "presence",
         "codebook": {
-            1: "L'article inclut la violence citée dans un mécanisme d'ampleur (continuum des violences sexistes).",
-            0: "L'article cite quelques violences passées du même type ou dans la même affaire.",
-            -1: "L'article ne cite pas d'autres violences sexistes.",
+            1: "L’article inclut la violence citée dans un mécanisme d’ampleur contenant toutes les violences sexistes ou diverses formes.",
+            0: "L’article cite quelques violences passées du même type ou dans la même affaire.",
+            -1: "L’article ne cite pas d’autres violences sexistes.",
         },
     },
     {
@@ -123,9 +139,9 @@ CRITERIA = [
         "key": "citations",
         "kind": "presence",
         "codebook": {
-            1: "L'article interroge un·e expert·e des violences sexistes.",
-            0: "L'article mentionne un·e expert·e / association / institution travaillant sur les violences sexistes.",
-            -1: "L'article ne fait aucune référence aux personnes / associations / institutions travaillant sur la question.",
+            1: "L’article interroge un-e expert-e des violences sexistes.",
+            0: "L’article mentionne un-e expert-e / association / institution travaillant sur la question des violences sexistes.",
+            -1: "L’article ne fait aucune référence aux personnes / associations / institutions travaillant sur la question des violences sexistes.",
         },
     },
     {
@@ -133,9 +149,9 @@ CRITERIA = [
         "key": "ressources",
         "kind": "presence",
         "codebook": {
-            1: "L'article mentionne un numéro d'aide / site internet pour les éventuelles victimes.",
-            0: "L'article mentionne indirectement une ressource (texte de loi, organisation d'aide, etc.).",
-            -1: "L'article ne mentionne aucun élément informatif pour les éventuelles victimes.",
+            1: "L’article mentionne un numéro d’aide / site internet aux éventuelles victimes (encadré, numéro, lien direct).",
+            0: "L’article mentionne indirectement une ressource pouvant aider les éventuelles victimes (texte de loi, organisation aidant, etc…).",
+            -1: "L’article ne mentionne aucun élément informatif pour les éventuelles victimes.",
         },
     },
 ]
