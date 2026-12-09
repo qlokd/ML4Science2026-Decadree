@@ -41,8 +41,10 @@ def load_results(split: str) -> list[tuple[str, str, dict, dict, Path]]:
         for method, summary in data[split].items():
             results.append((method, method, data["train_size"], summary,
                             PREDICTIONS_DIR / f"test_{path.stem}_{method}.jsonl"))
-    for path in sorted(RUNS_DIR.glob("*/metrics.json")):
+    for path in sorted(RUNS_DIR.glob("*/metrics.json")):      # train_mil.py and llm.py runs
         data = json.loads(path.read_text(encoding="utf-8"))
+        if split not in data:           # e.g. an LLM evaluated on test only
+            continue
         results.append((re.sub(r"_seed\d+$", "", path.parent.name), "MIL", data["train_size"], data[split],
                         PREDICTIONS_DIR / f"test_{path.parent.name}.jsonl"))
     return results

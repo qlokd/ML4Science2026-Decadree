@@ -10,6 +10,7 @@ Needs the data pipeline first (see the README at the root): `data/processed/data
 | `train_mil.py` | training and evaluation of the MIL model |
 | `baselines.py` | majority, lexicon + logistic regression, TF-IDF + logistic regression, e5 (mean of the sentence embeddings) + logistic regression |
 | `metrics.py` | metrics and result tables shared by the scripts above |
+| `llm.py` | zero-shot baseline: a local open-weight LLM (Ollama) codes each article with DécadréE's coding table (`criteria.py`) |
 | `report.py` | result table and learning curve of the report, from `runs/` |
 | `predict.py` | analysis of one article: JSON report + highlighted HTML |
 
@@ -76,3 +77,17 @@ What the lexicon input adds to the sentence embeddings: the same model, with the
 for s in 1 2 3; do python src/model/train_mil.py --seed $s --no-lexicon --out-dir runs/nolex_seed$s; done
 python src/model/report.py      # "nolex" column next to "mil"
 ```
+
+## Local LLM (zero-shot)
+
+`llm.py` asks a local open-weight model, through [Ollama](https://ollama.com/download), to code each article with DécadréE's coding table (`criteria.py`): for each criterion, a short quote from the article, then the label. Nothing is trained, and no article leaves the machine. Install Ollama first, then:
+
+```bash
+ollama pull qwen3.5:9b-q8_0                       # 10 GB, fits a 16 GB GPU
+python src/model/llm.py --split val --limit 10    # timing and a look at the answers
+python src/model/llm.py                           # whole test set (~10 s per article, 1 h 15 on an RTX 4070 Ti SUPER) -> runs/llm_qwen3.5-9b-q8_0/
+python src/model/llm.py --think true              # reasons before answering: ~2.5 min per article, ~18 h -> runs/llm_qwen3.5-9b-q8_0_think/
+python src/model/report.py                        # one more column per run; report.py --bootstrap includes them too
+```
+
+The answers, with their quotes (and the reasoning with `--think`), are kept in `data/predictions/<run>_answers.jsonl`. An interrupted run resumes where it stopped, so a long run can be split over several sessions. Other models: `--model gpt-oss:20b --think low` (gpt-oss cannot turn its reasoning off).
