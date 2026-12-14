@@ -1,0 +1,58 @@
+{
+  "about": "Private data of the project (DécadréE), sent to the graders with a private link. Install: python src/get_data.py <file or link> (see README, Data access).",
+  "archives": {
+    "models": {
+      "file": "decadree_models.zip",
+      "sha256": "b1657bcc57ea793e32e50394a20ab693d3dde3f14639abfa8765a4b21af2a85c",
+      "bytes": 15169765,
+      "files": 94,
+      "packed": "2026-12-13",
+      "description": "dataset.json, the lexicon dictionaries, the metrics, test predictions and LLM answers of every run, and the 3 final checkpoints: rebuild the tables and figures of the report, retrain the models",
+      "check": [
+        "data/processed/dataset.json",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/agence.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/animalisant.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/culture du viol.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/en lien avec une affaire exclue.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/en lien avec une affaire.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/mention_feminicide.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/sante mentale.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/sideration.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/substance psychotrope.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/verb_conditional.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/vocabulaire_minimisant.txt",
+        "2026_PeaceTechHackaton_DossierPartagé/Outil interne/aid-gem_2025/dictionaries/vocabulaire_violence.txt",
+        "runs/mil_seed1/model.pt",
+        "runs/mil_seed2/model.pt",
+        "runs/mil_seed3/model.pt"
+      ],
+      "dataset_sha256": "97901a21b9d0ec74f3478f3fd5d8591ecee9baad444520e4f478ea8f3f3e22d7",
+      "test_articles": 531
+    },
+    "pipeline": {
+      "file": "decadree_pipeline.zip",
+      "sha256": "b6ad3837f816ed6d9708b6cfcd4993548539c78d16b4a640b118745729f2d120",
+      "bytes": 1216327533,
+      "files": 9255,
+      "packed": "2026-12-13",
+      "description": "the spreadsheets and article files of the shared folder, the download cache (data/raw/), the extracted texts and the inputs of the legacy model: re-run extraction (offline), cleaning and prepare_data.py",
+      "check": [
+        "data/extracted/2018-19.json",
+        "data/extracted/2019-20.json",
+        "data/extracted/2020.json",
+        "data/extracted/2021.json",
+        "data/extracted/2022.json",
+        "data/extracted/2023.json",
+        "data/extracted/2024.json",
+        "data/extracted/2024-outil.json",
+        "data/extracted/2025.json",
+        "data/extracted/2026-02.json",
+        "data/extracted/2026-03.json",
+        "data/extracted/2026-04.json",
+        "data/extracted/2026-05.json",
+        "data/extracted/2026-06.json",
+        "data/cleaned/merged.json"
+      ]
+    }
+  }
+}
