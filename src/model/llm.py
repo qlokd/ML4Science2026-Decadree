@@ -12,9 +12,11 @@ and listens on localhost only: no article leaves it.
 
 The answers (with the quotes, and the reasoning with --think) are cached in
 data/predictions/<run>_answers.jsonl: an interrupted run resumes where it
-stopped, so a long run can be done in several sessions. A complete split
-writes runs/<run>/metrics.json (report.py), and for test the predictions read
-by report.py --bootstrap.
+stopped, so a long run can be done in several sessions. When every article
+already has an answer (e.g. the answers of decadree_models.zip), Ollama is not
+needed: the scores are recomputed from the cache. A complete split writes
+runs/<run>/metrics.json (report.py), and for test the predictions read by
+report.py --bootstrap.
 """
 
 import argparse
@@ -119,14 +121,6 @@ def main():
     # qwen3.5:9b-q8_0 -> llm_qwen3.5-9b-q8_0, and llm_qwen3.5-9b-q8_0_think with --think true
     run = "llm_" + re.sub(r"[^\w.-]+", "-", args.model) + {"false": "", "true": "_think"}.get(args.think, f"_think-{args.think}")
 
-    session = requests.Session()
-    try:
-        pulled = [m["name"] for m in session.get(f"{OLLAMA}/api/tags", timeout=10).json()["models"]]
-    except requests.ConnectionError:
-        raise SystemExit("Ollama is not running: sudo systemctl start ollama")
-    if args.model not in pulled and f"{args.model}:latest" not in pulled:
-        raise SystemExit(f"{args.model} is not pulled (ollama pull {args.model}); pulled: {pulled}")
-
     articles = [a for a in json.loads((PROCESSED_DIR / "dataset.json").read_text(encoding="utf-8"))
                 if a["split"] == args.split][:args.limit]
 
@@ -142,6 +136,14 @@ def main():
 
     todo = [a for a in articles if a["uid"] not in cache]
     print(f"{args.model} | {len(articles)} {args.split} articles, {len(articles) - len(todo)} already answered")
+    session = requests.Session()
+    if todo:   # with every answer cached (e.g. from the data archive), the scores are recomputed without Ollama
+        try:
+            pulled = [m["name"] for m in session.get(f"{OLLAMA}/api/tags", timeout=10).json()["models"]]
+        except requests.ConnectionError:
+            raise SystemExit("Ollama is not running: sudo systemctl start ollama")
+        if args.model not in pulled and f"{args.model}:latest" not in pulled:
+            raise SystemExit(f"{args.model} is not pulled (ollama pull {args.model}); pulled: {pulled}")
     PREDICTIONS_DIR.mkdir(parents=True, exist_ok=True)
     with open(cache_path, "a", encoding="utf-8") as f:
         for a in tqdm(todo, unit="article"):
