@@ -1,4 +1,26 @@
 
+"""
+Legacy: the first model of the project, kept for reference. It is not used in
+the report (see src/legacy/README.md).
+
+Regression of the 12 criteria (values -1/0/1 treated as numbers) from a frozen
+CamemBERT (almanach/camembert-base; L. Martin et al., "CamemBERT: a Tasty French
+Language Model", ACL 2020). Each article is cut into chunks of 400 tokens; the
+mean-pooled chunk embeddings are averaged into one vector per article, and a
+small MLP (768 -> 128 -> 12) is trained with an MSE loss and early stopping on
+validation.
+
+    python src/legacy/train.py
+
+Input:  data/cleaned/merged.json (first extraction; comes with decadree_pipeline.zip)
+Output: test MAE per criterion and of the training-mean baseline (printed),
+        runs/camembert_regression.pt (the MLP weights)
+
+The split is random (70/15/15 of the articles, seed 42), with no near-duplicate
+grouping and no temporal test set, so its scores cannot be compared with the
+main result table (prepare_data.py split).
+"""
+
 import json
 import copy
 import random

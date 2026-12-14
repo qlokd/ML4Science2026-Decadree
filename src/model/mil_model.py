@@ -11,6 +11,15 @@ An article is a bag of sentences. For every criterion c and sentence s:
 
 Because the article logit is an exact sum of per-sentence terms, contrib_{s,c,k} = a_{s,c} * f_c(h_s)_k tells how much sentence s pushes the article towards class k for criterion c.
 h_s depends on sentence s only, so what a sentence pushes towards comes from its own text and position; the attention weights compare the sentences (softmax).
+
+References:
+  - gated attention pooling: M. Ilse, J. M. Tomczak, M. Welling, "Attention-based
+    Deep Multiple Instance Learning", ICML 2018 (arXiv:1802.04712);
+  - additive MIL (attention-weighted sum of instance logits, exact per-instance
+    contributions): S. A. Javed et al., "Additive MIL: Intrinsically Interpretable
+    Multiple Instance Learning for Pathology", NeurIPS 2022 (arXiv:2206.01794).
+Here the bag is an article and the instances its sentences. The gate is shared by the 12 criteria; the
+attention weights and the sentence-level logits are computed for each criterion.
 """
 
 import torch

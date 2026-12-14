@@ -1,5 +1,7 @@
 /2026_PeaceTechHackaton_DossierPartagé
 /data
+# the evidence figure quotes a press article (src/model/figures.py)
+/figures/evidence_*
 *.zip
 # trained models and their metrics
 /runs/

@@ -78,6 +78,10 @@ def normalize(header) -> str:
 
 
 def clean_value(value):
+    """
+    One cell value as JSON can store it: dates and times as ISO strings, whole
+    floats as int, strings stripped, and an empty string as None.
+    """
     if value is None:
         return None
     if isinstance(value, (dt.datetime, dt.date)):
@@ -93,6 +97,7 @@ def clean_value(value):
 
 
 def to_number(value):
+    """A number stored as text ("1", "2.0") as int or float; any other value is returned unchanged."""
     if value is None:
         return None
     try:
@@ -104,6 +109,7 @@ def to_number(value):
 
 @dataclass
 class Row:
+    """One non-empty spreadsheet row."""
     number: int                 # row number in the spreadsheet (1-based, as shown by Excel)
     values: list                # cleaned cell values
     links: list                 # hyperlink target of each cell (or None)
@@ -111,6 +117,7 @@ class Row:
 
 @dataclass
 class Table:
+    """The data sheet of a spreadsheet: its header row (unique names) and the rows below it."""
     path: Path
     sheet: str
     header_row: int
@@ -198,6 +205,15 @@ def _read_csv(path: Path):
 
 
 def read_table(path: Path, sheet: str | None = None) -> Table:
+    """
+    Read the data sheet of a .xlsx/.xlsm, .ods or .csv file.
+
+    The data sheet is the first sheet (or the sheet named `sheet`) with a header
+    row among its first 30 rows, i.e. a row containing a link column
+    (LINK_HEADERS). Empty headers become "colonne_<n>" and repeated ones get a
+    " (2)" suffix. Raises ValueError for another format or when no sheet has a
+    link column.
+    """
     suffix = path.suffix.lower()
     reader = {".xlsx": _read_xlsx, ".xlsm": _read_xlsx, ".ods": _read_ods, ".csv": _read_csv}.get(suffix)
     if reader is None:
@@ -280,18 +296,21 @@ class Columns:
 
 
 def cell(row: Row, idx):
+    """Value of column idx in row, or None if the column is missing (idx None) or the row is shorter."""
     if idx is None or idx >= len(row.values):
         return None
     return row.values[idx]
 
 
 def cell_link(row: Row, idx):
+    """Hyperlink target behind the cell of column idx, or None (as cell())."""
     if idx is None or idx >= len(row.links):
         return None
     return row.links[idx]
 
 
 def is_url(value) -> bool:
+    """Does the value start like a link (http://, https:// or www.)?"""
     return bool(value) and bool(re.match(r"(https?://|www\.)", str(value).strip(), re.I))
 
 

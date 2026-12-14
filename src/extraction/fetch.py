@@ -91,6 +91,7 @@ def _empty_result(query: str, input_type: str) -> dict:
 
 
 def normalize_url(url: str) -> str:
+    """Strip spaces and add https:// to a "www." link written without a scheme."""
     url = str(url).strip()
     if url.lower().startswith("www."):
         url = "https://" + url
@@ -98,12 +99,17 @@ def normalize_url(url: str) -> str:
 
 
 def words(s: str) -> set[str]:
+    """Distinct words of 3+ letters or digits, lowercased, without accents and stopwords."""
     s = unicodedata.normalize("NFKD", s.lower())
     s = "".join(c for c in s if not unicodedata.combining(c))
     return {w for w in re.findall(r"[a-z0-9]{3,}", s) if w not in _STOPWORDS}
 
 
 def title_match_score(query: str, title: str | None, text: str | None) -> float:
+    """
+    Share (0-1) of the searched title's words found in a page's title or the
+    first 400 characters of its text: is this page the article we searched for?
+    """
     q = words(query)
     if not q:
         return 0.0
@@ -255,6 +261,19 @@ def _with_deadline(fn, max_seconds, on_timeout):
 
 def fetch_url(url: str, cache: Cache, offline=False, refresh=False, retry_failed=False,
               timeout: float = 20, max_seconds: float = MAX_SECONDS) -> dict:
+    """
+    Text and metadata of the article at url (result keys: see the module docstring).
+
+    The result is read from the cache when it is there. Otherwise the page is
+    downloaded and extracted (trafilatura, BeautifulSoup as a fallback), and the
+    result and the gzipped page are cached. Some links are never fetched
+    (requires_auth).
+      offline       never use the network: "not_cached" if the URL was never fetched
+      refresh       ignore the cache and fetch again
+      retry_failed  fetch again only if the cached status is error, timeout or not_cached
+      timeout       of one HTTP request; max_seconds caps the whole download +
+                    extraction, after which the status is "timeout"
+    """
     url = normalize_url(url)
     key = f"url:{url}"
     cached = None if refresh else cache.get(key)
@@ -291,6 +310,7 @@ def clean_title(title: str) -> str:
 
 
 def title_searchable(title) -> bool:
+    """A title with fewer than TITLE_MIN_WORDS meaningful words is not searched (it matches unrelated articles)."""
     return bool(title) and len(words(str(title))) >= TITLE_MIN_WORDS
 
 
@@ -311,6 +331,17 @@ def _search_candidates(title: str, max_results: int = 5) -> list[str]:
 
 def search_title(title: str, cache: Cache, web_cache: Cache, offline=False, refresh=False,
                  retry_failed=False) -> dict:
+    """
+    Find an article from its title only.
+
+    Searches the title with DuckDuckGo (ddgs, region ch-fr, news sites first),
+    then fetches the first 3 results with fetch_url (web_cache) and keeps the
+    first one whose text is "ok" and has title_match_score >= MIN_TITLE_MATCH.
+    Otherwise it keeps the best-matching page and marks it "low_confidence" if
+    it has text. The result is cached under the title in cache; offline,
+    refresh and retry_failed work as in fetch_url. The whole search stops
+    after TITLE_MAX_SECONDS ("timeout", not cached).
+    """
     title = str(title).strip()
     key = f"title:{title}"
     cached = None if refresh else cache.get(key)

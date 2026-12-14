@@ -1,5 +1,7 @@
 # Legacy pipeline (first regression model)
 
+**Historical: not used in the report.** It is kept to show where the project started.
+
 The first model of the project, `src/legacy/train.py`, is a regression on the 12 criteria with a frozen CamemBERT. It still works on the data of the first extraction, which is kept in `data/` next to the new pipeline. The new pipeline never overwrites these files:
 
 | file | used by |
@@ -14,7 +16,7 @@ Needs the model dependencies (see `src/model/README.md`).
 python src/legacy/train.py      # reads data/cleaned/merged.json, saves runs/camembert_regression.pt
 ```
 
-`merged.json` is already there. To rebuild it from the first extraction:
+`merged.json` and the `input_YYYY.json` files come with the data archive `decadree_pipeline.zip` (see "Data access" in the root README). To rebuild `merged.json` from the first extraction:
 
 ```bash
 # 1. clean each year (same command for 2021 ... 2025)

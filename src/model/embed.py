@@ -1,5 +1,12 @@
 """
 Frozen sentence encoder (multilingual-e5), used by train_mil.py, baselines.py and predict.py.
+
+Default model: intfloat/multilingual-e5-base from the Hugging Face Hub (about
+1 GB, downloaded on first use, then cached by transformers). It is not
+fine-tuned. As its model card recommends, every sentence gets the "query: "
+prefix, and the embedding is the mean of the token states, L2-normalised.
+Reference: L. Wang et al., "Multilingual E5 Text Embeddings: A Technical
+Report", arXiv:2402.05672, 2024.
 """
 
 import torch

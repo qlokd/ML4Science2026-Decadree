@@ -35,6 +35,15 @@ from prepare_data import gold_subsample
 
 
 def fit_predict_per_criterion(X_train, Y_train, X_eval, C=1.0):
+    """
+    One logistic regression per criterion: fit on the training articles that have
+    a label for it, predict a class index for every article of X_eval.
+
+    X_* are article features (n, d), Y_train is (n, N_CRITERIA) class indices
+    with IGNORE_INDEX for a missing label. Class weights are balanced, because
+    some labels are rare. A criterion with a single class in training predicts
+    that class. Returns (n_eval, N_CRITERIA) class indices.
+    """
     pred = np.zeros((X_eval.shape[0], N_CRITERIA), dtype=int)
     for c in range(N_CRITERIA):
         valid = Y_train[:, c] != IGNORE_INDEX

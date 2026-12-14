@@ -1,6 +1,6 @@
 # Models (MIL model, baselines, prediction)
 
-Needs the data pipeline first (see the README at the root): `data/processed/dataset.json`, and the dictionaries of the shared folder (`Outil interne/aid-gem_2025/dictionaries`, read by `lexicon.py`).
+Needs `data/processed/dataset.json` and the dictionaries of the shared folder (`Outil interne/aid-gem_2025/dictionaries`, read by `lexicon.py`). Both come from the data pipeline, or from the archive `decadree_models.zip` (see "Data access" in the root README). That archive also holds the runs of the report (`runs/`, `data/predictions/`), so `report.py`, `figures.py` and `llm.py` work without retraining anything.
 
 | file | role |
 |---|---|
@@ -11,7 +11,8 @@ Needs the data pipeline first (see the README at the root): `data/processed/data
 | `baselines.py` | majority, lexicon + logistic regression, TF-IDF + logistic regression, e5 (mean of the sentence embeddings) + logistic regression |
 | `metrics.py` | metrics and result tables shared by the scripts above |
 | `llm.py` | zero-shot baseline: a local open-weight LLM (Ollama) codes each article with DécadréE's coding table (`criteria.py`) |
-| `report.py` | result table and learning curve of the report, from `runs/` |
+| `report.py` | result tables of the report (main table, bootstrap intervals, learning curve), from `runs/` |
+| `figures.py` | figures of the report -> `figures/<name>.pdf` + `.md` (list in the root README) |
 | `predict.py` | analysis of one article: JSON report + highlighted HTML |
 
 ## Setup
@@ -30,6 +31,8 @@ uv pip install -r requirements-model.txt
 python -c "import torch, transformers, sklearn; print(torch.__version__, torch.cuda.is_available())"
 ```
 
+The first script that encodes sentences (training, baselines, `predict.py`, the `evidence_example` figure) downloads the encoder `intfloat/multilingual-e5-base` from the Hugging Face Hub: about 1 GB, needs internet once, then cached.
+
 ## Running
 
 Run all commands from the repository root, with the environment activated.
@@ -39,6 +42,7 @@ python src/model/baselines.py                      # -> runs/baselines.json (a f
 for s in 1 2 3; do python src/model/train_mil.py --seed $s; done     # -> runs/mil_seed1/ ... mil_seed3/
 python src/model/report.py                         # mean ± std over seeds next to the baselines -> runs/results.md
 python src/model/report.py --bootstrap             # 95 % intervals on test, and differences to the MIL -> runs/bootstrap_mil.md
+python src/model/figures.py                        # figures of the report -> figures/ (CPU, about 4 min)
 python src/model/predict.py --uid 2023_r0044       # one article -> data/predictions/2023_r0044.json + .html
 ```
 
@@ -64,7 +68,8 @@ for f in 25 50 75; do for s in 1 2 3; do
   python src/model/train_mil.py --gold-frac 0.$f --seed $s          # -> runs/mil_f25_seed1 ...
   python src/model/baselines.py --gold-frac 0.$f --seed $s          # -> runs/baselines_f25_seed1.json ...
 done; done
-python src/model/report.py --learning-curve     # -> runs/learning_curve.md (.png if matplotlib is installed)
+python src/model/report.py --learning-curve     # -> runs/learning_curve.md
+python src/model/figures.py --only learning_curve   # plot -> figures/learning_curve.pdf
 ```
 
 The 100 % point reuses `runs/mil_seed*` and `runs/baselines.json`.
@@ -76,6 +81,7 @@ What the lexicon input adds to the sentence embeddings: the same model, with the
 ```bash
 for s in 1 2 3; do python src/model/train_mil.py --seed $s --no-lexicon --out-dir runs/nolex_seed$s; done
 python src/model/report.py      # "nolex" column next to "mil"
+python src/model/figures.py --only ablations    # per-criterion difference -> figures/ablations.pdf
 ```
 
 ## Local LLM (zero-shot)
@@ -85,9 +91,9 @@ python src/model/report.py      # "nolex" column next to "mil"
 ```bash
 ollama pull qwen3.5:9b-q8_0                       # 10 GB, fits a 16 GB GPU
 python src/model/llm.py --split val --limit 10    # timing and a look at the answers
-python src/model/llm.py                           # whole test set (~10 s per article, 1 h 15 on an RTX 4070 Ti SUPER) -> runs/llm_qwen3.5-9b-q8_0/
-python src/model/llm.py --think true              # reasons before answering: ~2.5 min per article, ~18 h -> runs/llm_qwen3.5-9b-q8_0_think/
+python src/model/llm.py                           # whole test set (~9 s per article, 1 h 20 for 531 articles on an RTX 4070 Ti SUPER) -> runs/llm_qwen3.5-9b-q8_0/
+python src/model/llm.py --think true              # reasons before answering: ~2.3 min per article, ~20 h -> runs/llm_qwen3.5-9b-q8_0_think/
 python src/model/report.py                        # one more column per run; report.py --bootstrap includes them too
 ```
 
-The answers, with their quotes (and the reasoning with `--think`), are kept in `data/predictions/<run>_answers.jsonl`. An interrupted run resumes where it stopped, so a long run can be split over several sessions. Other models: `--model gpt-oss:20b --think low` (gpt-oss cannot turn its reasoning off).
+The answers, with their quotes (and the reasoning with `--think`), are kept in `data/predictions/<run>_answers.jsonl`. An interrupted run resumes where it stopped, so a long run can be split over several sessions. Ollama is contacted only when some article has no answer yet: with the answers of `decadree_models.zip`, `python src/model/llm.py` and `python src/model/llm.py --think true` recompute the scores in seconds, without Ollama or the model. Other models: `--model gpt-oss:20b --think low` (gpt-oss cannot turn its reasoning off).

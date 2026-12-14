@@ -1,3 +1,18 @@
+"""
+Cleaning of the extracted article texts (step 2 of the pipeline).
+
+For each article: normalise Unicode and whitespace, cut trailing press-agency
+blocks, drop e-mail and PDF header lines (sender, date, page numbers, URLs...),
+repair words hyphenated across lines and rebuild the paragraphs. Articles with
+less than 40 words left go to <output>_review.json instead of the cleaned file,
+with every field kept.
+
+The pipeline runs it through clean_all.py, which first marks the paragraph
+breaks of web and spreadsheet texts. Alone, on one file (as the legacy pipeline does):
+
+    python src/cleaning/preprocesser.py <input.json> <output.json>
+"""
+
 from rapidfuzz.distance import Levenshtein
 import json
 import re
@@ -9,6 +24,13 @@ from statistics import mean
 
 
 def preprocess_article(raw_text: str) -> dict:
+    """
+    Clean one article text.
+
+    Returns {"text", "status", "reason", "word_count"}: status is "ok", or
+    "needs_review" when the text is empty or has less than 40 words after cleaning
+    (reason says which). Paragraphs are separated by a blank line in "text".
+    """
 
     if not isinstance(raw_text, str) or not raw_text.strip():
         return {
@@ -120,6 +142,11 @@ def preprocess_article(raw_text: str) -> dict:
     }
 
 def calculate_stats(original: str, cleaned: str) -> dict:
+    """
+    How much the cleaning changed a text: word counts before and after, the net
+    share of words removed, and the normalised Levenshtein distance between the
+    two texts (in % of characters), for the preprocessing report.
+    """
     original = original or ""
     cleaned = cleaned or ""
 
@@ -146,6 +173,15 @@ def calculate_stats(original: str, cleaned: str) -> dict:
     }
 
 def preprocess_json(input_path: str, output_path: str, verbose: bool = True):
+    """
+    Clean every article of an extracted JSON file (a list of records, or one record).
+
+    Writes three files next to output_path:
+      <output>.json                       articles with status "ok", "text" replaced by the cleaned text
+      <output>_review.json                the other articles, unchanged, plus the reason and word count
+      <output>_preprocessing_report.json  calculate_stats() per article
+    verbose prints one line per article; the summary is always printed.
+    """
     with open(input_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 

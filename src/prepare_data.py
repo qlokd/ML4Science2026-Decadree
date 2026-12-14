@@ -180,6 +180,20 @@ def shingles(text: str, n: int = 5) -> set[int]:
 
 
 def group_near_duplicates(articles, threshold=0.7, sketch_size=32):
+    """
+    Put near-duplicate articles (e.g. one ATS dispatch reused by several outlets)
+    in the same group, so that assign_splits() never puts copies of one text in
+    two splits. Sets a["group"] (an integer) on every article and returns the
+    number of groups.
+
+    Two articles are near-duplicates when the Jaccard similarity of their sets
+    of 5-word shingles is >= threshold. Only the pairs that share at least one
+    hash of their bottom-k sketch (the sketch_size smallest shingle hashes) are
+    compared, which avoids comparing all pairs; the similarity itself is exact.
+    A hash shared by more than 200 articles (boilerplate) is not used to find pairs.
+    Groups are the connected components (union-find), so A~B and B~C put A, B, C
+    together.
+    """
     sets = [shingles(a["text"]) for a in articles]
     sketches = [sorted(s)[:sketch_size] for s in sets]
 
@@ -250,6 +264,22 @@ def gold_subsample(articles, frac: float, seed: int) -> set | None:
 
 
 def assign_splits(articles, test_years, val_frac, seed):
+    """
+    Set a["split"] on every article, one decision per near-duplicate group
+    (group_near_duplicates() first), so that no text is in two splits.
+
+    - test:  a group with a gold article of test_years (temporal split: the model
+             is evaluated on articles more recent than its training data);
+    - val:   a gold group of another year, with probability val_frac
+             (group_draw(): keyed by the group's smallest uid, stable when other
+             groups change);
+    - train: the other groups, and the groups made only of silver articles.
+
+    In val and test, only one gold article per group is kept; the other copies
+    become "<split>_dup". Silver copies of an evaluation article, and older gold
+    copies of a test article, become "dropped_leak". Both are left out of every
+    split used by the models.
+    """
     groups = defaultdict(list)
     for a in articles:
         groups[a["group"]].append(a)
