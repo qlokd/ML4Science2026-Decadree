@@ -39,7 +39,13 @@ class Analyzer:
         self.encoder = SentenceEncoder(ckpt["encoder"], device=device)
 
     @torch.no_grad()
-    def analyze(self, text: str, top_k: int = 3, max_sentences: int = 200) -> dict:
+    def sentence_scores(self, text: str, max_sentences: int = 200) -> dict:
+        """
+        Run the model on one article. Returns its sentences, the lexicon matches of each
+        sentence, probs (C, K) and pred (C,) class indices, and two (S, C) tensors from
+        mil_model.sentence_evidence: support (> 0: the sentence supports the predicted label)
+        and towards_bad (> 0: it pushes towards -1 rather than 1).
+        """
         sentences = split_sentences(strip_paywall(text)[0], max_sentences=max_sentences)
         if not sentences:
             raise ValueError("Empty article")
@@ -50,6 +56,14 @@ class Analyzer:
         probs = torch.softmax(logits[0], -1)
         pred = probs.argmax(-1)
         support, towards_bad = sentence_evidence(contrib[0], att[0], pred)
+        return {"sentences": sentences, "lex_matches": lex_matches, "probs": probs, "pred": pred,
+                "support": support, "towards_bad": towards_bad}
+
+    def analyze(self, text: str, top_k: int = 3, max_sentences: int = 200) -> dict:
+        """Report on one article: label, probabilities and key passages per criterion, final class."""
+        scored = self.sentence_scores(text, max_sentences)
+        sentences, lex_matches, probs, pred = scored["sentences"], scored["lex_matches"], scored["probs"], scored["pred"]
+        support, towards_bad = scored["support"], scored["towards_bad"]
 
         criteria_out = []
         sentence_flags = [[] for _ in sentences]

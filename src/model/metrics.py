@@ -71,6 +71,28 @@ def summarize(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     }
 
 
+def flag_precision(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
+    """
+    Per criterion, how often a "non conforme" flag (predicted label < 1) is right: the
+    share of flagged articles whose human label is also < 1. A wrong flag tells a
+    journalist that a correct article has a problem. Also returns the number of flags,
+    of articles that really are non conforme, and of labelled articles (the precision of
+    flagging every article = problems / articles). Precision is None without any flag.
+    """
+    results = {}
+    for c, name in enumerate(CRITERION_NAMES):
+        valid = y_true[:, c] != IGNORE_INDEX
+        problem, flagged = y_true[valid, c] != CONFORME, y_pred[valid, c] != CONFORME
+        results[name] = {
+            "flags": int(flagged.sum()),
+            "correct_flags": int((flagged & problem).sum()),
+            "problems": int(problem.sum()),
+            "articles": int(valid.sum()),
+            "precision": float((flagged & problem).sum() / flagged.sum()) if flagged.any() else None,
+        }
+    return results
+
+
 def majority_predictions(y_train: np.ndarray, n: int) -> np.ndarray:
     pred = np.zeros((n, y_train.shape[1]), dtype=int)
     for c in range(y_train.shape[1]):
