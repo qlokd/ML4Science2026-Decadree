@@ -12,3 +12,4 @@ pymupdf==2.2                # PDF text layer
 pytesseract==0.3.13         # OCR of screenshots (needs the tesseract program, see README)
 pillow==13.0.0
 ddgs==9.16.1                # only for extract.py --title-search (2025)
+streamlit>=1.40.0           # For Article Ranker
